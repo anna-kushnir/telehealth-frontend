@@ -74,4 +74,72 @@ public class SecuritySettingsController {
             return "redirect:/security/mfa";
         }
     }
+
+    @GetMapping("/change-password")
+    public String changePasswordPage(HttpSession session, Model model) {
+        if (session.getAttribute("jwtToken") == null) return "redirect:/login";
+        model.addAttribute("homeUrl", resolveHomeUrl(session));
+        return "security/change-password";
+    }
+
+    @PostMapping("/change-password")
+    public String handlePasswordForm(@RequestParam String currentPassword,
+                                     @RequestParam String newPassword,
+                                     @RequestParam String confirmPassword,
+                                     HttpSession session,
+                                     RedirectAttributes redirectAttributes) {
+        String token = (String) session.getAttribute("jwtToken");
+        if (token == null) return "redirect:/login";
+
+        if (!newPassword.equals(confirmPassword)) {
+            redirectAttributes.addFlashAttribute("error", "New passwords do not match.");
+            return "redirect:/security/change-password";
+        }
+
+        try {
+            apiService.initiatePasswordChange(token, currentPassword, newPassword);
+            session.setAttribute("pendingNewPassword", newPassword);
+            return "redirect:/security/change-password/verify";
+        } catch (Exception e) {
+            String msg = apiService.extractErrorMessage(e, "Failed to verify current password.");
+            redirectAttributes.addFlashAttribute("error", msg);
+            return "redirect:/security/change-password";
+        }
+    }
+
+    @GetMapping("/change-password/verify")
+    public String verifyPasswordOtpPage(HttpSession session, Model model) {
+        if (session.getAttribute("jwtToken") == null) return "redirect:/login";
+        if (session.getAttribute("pendingNewPassword") == null) {
+            return "redirect:/security/change-password";
+        }
+        model.addAttribute("homeUrl", resolveHomeUrl(session));
+        return "security/change-password-verify";
+    }
+
+    @PostMapping("/change-password/verify")
+    public String confirmPasswordOtp(@RequestParam String otpCode,
+                                     HttpSession session,
+                                     RedirectAttributes redirectAttributes) {
+        String token = (String) session.getAttribute("jwtToken");
+        if (token == null) return "redirect:/login";
+
+        String pendingNewPassword = (String) session.getAttribute("pendingNewPassword");
+        if (pendingNewPassword == null) {
+            return "redirect:/security/change-password";
+        }
+
+        try {
+            apiService.confirmPasswordChange(token, pendingNewPassword, otpCode);
+            session.removeAttribute("pendingNewPassword");
+            redirectAttributes.addFlashAttribute("success",
+                    "Your password has been updated successfully.");
+            return "redirect:" + resolveHomeUrl(session);
+        } catch (Exception e) {
+            String msg = apiService.extractErrorMessage(e,
+                    "Invalid or expired verification code.");
+            redirectAttributes.addFlashAttribute("error", msg);
+            return "redirect:/security/change-password/verify";
+        }
+    }
 }

@@ -27,7 +27,16 @@ public class AdminPortalController {
         String token = getToken(session);
         if (token == null) return "redirect:/login";
 
-        model.addAttribute("doctors", apiService.getAllDoctors(null));
+        String recentlyDeletedId = (String) session.getAttribute("recentlyDeletedId");
+        if (recentlyDeletedId != null) {
+            session.removeAttribute("recentlyDeletedId");
+        }
+
+        var doctors = apiService.getAllDoctors(null).stream()
+                .filter(d -> recentlyDeletedId == null || !recentlyDeletedId.equals(String.valueOf(d.get("doctorId"))))
+                .toList();
+
+        model.addAttribute("doctors", doctors);
         return "admin/dashboard";
     }
 
@@ -93,6 +102,8 @@ public class AdminPortalController {
         if (token == null) return "redirect:/login";
         try {
             apiService.adminDeleteUser(token, targetId, otpCode);
+            session.setAttribute("recentlyDeletedId", targetId);
+            Thread.sleep(250);
             redirectAttributes.addFlashAttribute("success",
                     "User permanently removed and keys shredded.");
         } catch (Exception e) {

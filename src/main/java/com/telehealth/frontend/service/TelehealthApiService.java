@@ -170,6 +170,18 @@ public class TelehealthApiService {
                 Map.of("enabled", enabled), buildHeaders(token)), Map.class);
     }
 
+    public void initiatePasswordChange(String token, String currentPassword, String newPassword) {
+        String url = gatewayUrl + "/api/v1/auth/password/initiate";
+        Map<String, String> body = Map.of("currentPassword", currentPassword, "newPassword", newPassword);
+        restTemplate.exchange(url, HttpMethod.POST, new HttpEntity<>(body, buildHeaders(token)), Map.class);
+    }
+
+    public void confirmPasswordChange(String token, String newPassword, String otpCode) {
+        String url = gatewayUrl + "/api/v1/auth/password/confirm";
+        Map<String, String> body = Map.of("newPassword", newPassword, "otpCode", otpCode);
+        restTemplate.exchange(url, HttpMethod.POST, new HttpEntity<>(body, buildHeaders(token)), Map.class);
+    }
+
     // ----- Consents & Medical Records -----
 
     public List<Map<String, Object>> getMyConsents(String token) {

@@ -1,0 +1,21 @@
+services:
+  telehealth-frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: telehealth-frontend
+    ports:
+      - "8090:8090"
+    environment:
+      TZ: Europe/Kyiv
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=Europe/Kyiv"
+      SERVER_PORT: 8090
+      GATEWAY_URL: http://api-gateway:8080
+    networks:
+      - telehealth-net
+    restart: unless-stopped
+
+networks:
+  telehealth-net:
+    external: true
+    name: telehealth-net

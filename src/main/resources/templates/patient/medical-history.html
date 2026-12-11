@@ -58,7 +58,7 @@
                 <div class="flex justify-between items-center mb-2">
                         <span class="font-semibold text-gray-800"
                               th:with="doc=${doctorMap[#strings.toString(rec.doctorId)]}"
-                              th:text="${doc != null ? 'Dr. ' + doc.firstName + ' ' + doc.lastName : 'Doctor'}">Doctor</span>
+                              th:text="${doc != null ? 'Dr. ' + doc.firstName + ' ' + doc.lastName : 'Deleted'}">Doctor</span>
                     <span class="text-xs text-gray-400" th:text="${#strings.replace(rec.createdAt, 'T', ' ')}">Date</span>
                 </div>
                 <p class="text-sm font-semibold text-blue-700 mb-1" th:text="${'Diagnosis: ' + rec.diagnosis}">Diagnosis</p>

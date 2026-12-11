@@ -23,22 +23,31 @@
     <div th:if="${success}" class="p-3 bg-green-100 text-green-800 rounded-lg text-sm" th:text="${success}"></div>
     <div th:if="${error}" class="p-3 bg-red-100 text-red-800 rounded-lg text-sm" th:text="${error}"></div>
 
-    <section class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex flex-wrap items-center justify-between gap-4">
-        <div>
-            <h3 class="text-sm font-semibold text-gray-800">Personal Profile</h3>
-            <p class="text-xs text-gray-500">Stored under context pseudonym with AES-256-GCM Crypto-Shredding.</p>
+    <section class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h3 class="text-sm font-semibold text-gray-800">Personal Profile</h3>
+                <p class="text-xs text-gray-500">Stored under context pseudonym with AES-256-GCM Crypto-Shredding.</p>
+            </div>
+            <form th:action="@{/patient/profile}" method="POST" class="flex flex-wrap items-center gap-3">
+                <input type="text" name="firstName" placeholder="First Name" required
+                       th:value="${patientProfile != null ? patientProfile.firstName : ''}"
+                       class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                <input type="text" name="lastName" placeholder="Last Name" required
+                       th:value="${patientProfile != null ? patientProfile.lastName : ''}"
+                       class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                <button type="submit" class="bg-gray-800 hover:bg-gray-900 text-white text-sm font-medium px-4 py-1.5 rounded-lg transition">
+                    Save Profile
+                </button>
+            </form>
         </div>
-        <form th:action="@{/patient/profile}" method="POST" class="flex flex-wrap items-center gap-3">
-            <input type="text" name="firstName" placeholder="First Name" required
-                   th:value="${patientProfile != null ? patientProfile.firstName : ''}"
-                   class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
-            <input type="text" name="lastName" placeholder="Last Name" required
-                   th:value="${patientProfile != null ? patientProfile.lastName : ''}"
-                   class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
-            <button type="submit" class="bg-gray-800 hover:bg-gray-900 text-white text-sm font-medium px-4 py-1.5 rounded-lg transition">
-                Save Profile
-            </button>
-        </form>
+        <div class="pt-3 border-t border-gray-100 flex items-center justify-between">
+            <span class="text-xs text-gray-500">Account Credentials & Password Security</span>
+            <a href="/security/change-password"
+               class="bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-semibold px-4 py-2 rounded-lg border border-gray-200 transition">
+                Change Password
+            </a>
+        </div>
     </section>
 
     <section class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 space-y-4">

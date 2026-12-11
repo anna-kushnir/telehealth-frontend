@@ -34,16 +34,20 @@
                 <div class="flex items-center gap-3">
                         <span class="text-lg font-semibold text-gray-800"
                               th:with="doc=${doctorMap[#strings.toString(appt.doctorId)]}"
-                              th:text="${doc != null ? 'Dr. ' + doc.firstName + ' ' + doc.lastName + ' (' + doc.specialty + ')' : 'Doctor ID: ' + appt.doctorId}">
+                              th:text="${doc != null ? 'Dr. ' + doc.firstName + ' ' + doc.lastName + ' (' + doc.specialty + ')' : 'Deleted'}">
                             Doctor
                         </span>
-                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700" th:text="${appt.status}">PLANNED</span>
+                    <span th:classappend="${(#strings.equals(appt.status, 'CANCELED') or #strings.equals(appt.status, 'EXPIRED')) ? 'bg-red-100 text-red-700' : (#strings.equals(appt.status, 'COMPLETED') ? 'bg-green-100 text-green-700' : 'bg-blue-50 text-blue-700')}"
+                          class="text-xs font-semibold px-2.5 py-0.5 rounded-full" th:text="${appt.status}">PLANNED</span>
                 </div>
                 <p class="text-sm text-gray-600 mt-1" th:if="${appt.timeSlot != null}">
                     Time: <strong th:text="${#strings.replace(appt.timeSlot.startTime, 'T', ' ')}">2026-11-23 10:00</strong>
                 </p>
-                <p class="text-xs text-gray-500 mt-1" th:if="${appt.notes != null and !appt.notes.isEmpty()}">
-                    Notes: <span th:text="${appt.notes}">Notes</span>
+                <p class="text-xs text-gray-500 mt-1" th:if="${appt.notes != null and !appt.notes.isEmpty()}"
+                   th:with="isUnavailable=${#strings.startsWith(appt.notes, '[') or (#strings.length(appt.notes) >= 36 and !#strings.contains(appt.notes, ' '))}">
+                    Notes:
+                    <span th:if="${isUnavailable}" class="italic text-gray-400">Unable to retrieve (data encrypted or inaccessible)</span>
+                    <span th:unless="${isUnavailable}" th:text="${appt.notes}">Notes</span>
                 </p>
             </div>
 
