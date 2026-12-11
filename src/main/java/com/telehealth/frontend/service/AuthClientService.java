@@ -14,6 +14,7 @@ import java.util.Map;
 public class AuthClientService {
 
     private final RestTemplate restTemplate;
+    private final DpopProofService dpopProofService;
 
     @Value("${gateway.url}")
     private String gatewayUrl;
@@ -36,11 +37,7 @@ public class AuthClientService {
         request.put("email", email);
         request.put("password", password);
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.set("DPoP", "123.456.789"); // TODO: fix this sample data
-        HttpEntity<Map<String, String>> entity = new HttpEntity<>(request, headers);
-
-        ResponseEntity<Map> response = restTemplate.exchange(url, HttpMethod.POST, entity, Map.class);
+        ResponseEntity<Map> response = sendRequestWithDpopProof(url, request);
         Map<String, Object> body = response.getBody() != null ? new HashMap<>(response.getBody()) : new HashMap<>();
 
         if (response.getStatusCode() == HttpStatus.ACCEPTED) {
@@ -56,11 +53,16 @@ public class AuthClientService {
         request.put("email", email);
         request.put("code", code);
 
+        ResponseEntity<Map> response = sendRequestWithDpopProof(url, request);
+        return response.getBody();
+    }
+
+    private ResponseEntity<Map> sendRequestWithDpopProof(String url, Map<String, String> request) {
         HttpHeaders headers = new HttpHeaders();
-        headers.set("DPoP", "123.456.789");
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.set("DPoP", dpopProofService.createProof("POST", url, null));
         HttpEntity<Map<String, String>> entity = new HttpEntity<>(request, headers);
 
-        ResponseEntity<Map> response = restTemplate.exchange(url, HttpMethod.POST, entity, Map.class);
-        return response.getBody();
+        return restTemplate.exchange(url, HttpMethod.POST, entity, Map.class);
     }
 }
